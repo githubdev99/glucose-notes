@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { drawChart, drawGrowth, longDate, shortDate, fullDate, number } from './chart.js';
 import * as G from './growth.js';
 import { fullscreen } from './zoom.js';
+import * as S from './sync.js';
 import { icon, fillIcons } from './icons.js';
 import { advice, guideHtml } from './guide.js';
 import { t, translate, lang, setLang, LANGS, emergencyNumber, setEmergency } from './i18n.js';
@@ -19,10 +20,18 @@ let reportDays = 30;
 
 const live = () => L.active(doc.entries);
 
-async function commit(next) {
-  await store.save(next);
+async function commit(next, fromSync = false) {
+  // Set at once, so a save that starts while this one is being written builds on it.
+  const before = doc;
   doc = next;
+  try {
+    await store.save(next);
+  } catch (e) {
+    doc = before;
+    throw e;
+  }
   render();
+  if (!fromSync) syncSoon();
 }
 
 // ---------- motion ----------
@@ -569,10 +578,125 @@ profile.addEventListener('submit', (event) => {
   if (!(veryLow > 0 && veryLow <= low && low < high && high <= veryHigh))
     return toast(t('errTargets'));
   attempt(async () => {
-    await commit({ ...doc, settings, profile: { name: profile.name.value.trim(), dob: profile.dob.value, sex: profile.sex.value, gestation: Number(profile.gestation.value) || null } });
+    await commit({ ...doc, settings, profileAt: Date.now(), profile: { name: profile.name.value.trim(), dob: profile.dob.value, sex: profile.sex.value, gestation: Number(profile.gestation.value) || null } });
     return t('saved');
   });
 });
+
+// ---------- family sync ----------
+const syncUrl = () => localStorage.getItem('gn-sync-url') || '';
+const familyCode = () => localStorage.getItem('gn-family') || '';
+let syncing = false;
+let again = false;
+let syncTimer;
+let syncState = '';
+
+function syncSoon() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncNow, 1200);
+}
+
+function showSync(state = syncState) {
+  syncState = state;
+  const on = Boolean(familyCode());
+  $('#sync-off').hidden = on;
+  $('#sync-on').hidden = !on;
+  $('#family-code').textContent = familyCode();
+  if (document.activeElement !== $('#sync-server')) $('#sync-server').value = syncUrl();
+  $('#sync-state').textContent = on ? state : '';
+}
+
+async function syncNow() {
+  const code = familyCode();
+  // A file that could not be read leaves no document, and nothing may be written then.
+  if (!syncUrl() || !code || !doc) return;
+  if (syncing) {
+    again = true;
+    return;
+  }
+  syncing = true;
+  try {
+    await S.syncOnce({ url: syncUrl(), code, local: () => doc, apply: async (next) => {
+      await commit(next, true);
+      if (document.body.dataset.page === 'settings' && !profile.contains(document.activeElement)) fillProfile();
+    } });
+    showSync(t('syncedAt', { time: clock(L.localStamp(new Date())) }));
+  } catch (e) {
+    showSync(e instanceof TypeError ? t('syncOffline') : t('syncFailed', { e: e.message ?? e }));
+  }
+  syncing = false;
+  if (again) {
+    again = false;
+    syncSoon();
+  }
+}
+
+function setFamily(code) {
+  if (code) localStorage.setItem('gn-family', code);
+  else localStorage.removeItem('gn-family');
+  showSync('');
+}
+// Takes the address from the field, or from the pasted family message.
+function useServer(...texts) {
+  const url = texts.map(S.readServer).find(Boolean);
+  if (url) localStorage.setItem('gn-sync-url', url);
+  showSync();
+  return Boolean(url);
+}
+$('#sync-server').addEventListener('change', (event) => {
+  const text = event.target.value.trim();
+  if (!text) localStorage.removeItem('gn-sync-url');
+  else if (!useServer(text)) return toast(t('serverInvalid'));
+  event.target.blur();
+  showSync('');
+  syncNow();
+});
+$('#sync-start').addEventListener('click', () => {
+  if (!useServer($('#sync-server').value)) return toast(t('serverNeeded'));
+  setFamily(S.newCode());
+  syncNow();
+});
+$('#sync-join').addEventListener('click', () => attempt(async () => {
+  const code = S.readCode($('#join-code').value);
+  if (!code) return t('codeInvalid');
+  if (!useServer($('#join-code').value, $('#sync-server').value)) return t('serverNeeded');
+  if (!(await S.exists({ url: syncUrl(), code }))) return t('codeUnknown');
+  setFamily(code);
+  $('#join-code').value = '';
+  await syncNow();
+  fillProfile();
+  return t('codeJoined');
+}));
+$('#sync-share').addEventListener('click', () => attempt(async () => {
+  const text = t('shareText', { code: familyCode(), url: syncUrl() });
+  if (matchMedia('(pointer: coarse)').matches && navigator.share) {
+    await navigator.share({ text }).catch((e) => { if (e.name !== 'AbortError') throw e; });
+    return '';
+  }
+  await navigator.clipboard.writeText(text);
+  return t('copied');
+}));
+const confirmFirst = (selector, run) => $(selector).addEventListener('click', (event) => {
+  const button = event.currentTarget;
+  if (button.textContent !== t('sure')) {
+    button.textContent = t('sure');
+    return;
+  }
+  button.textContent = t(button.dataset.i18n);
+  attempt(run);
+});
+confirmFirst('#sync-stop', async () => {
+  setFamily('');
+  return t('saved');
+});
+confirmFirst('#sync-erase', async () => {
+  await S.erase({ url: syncUrl(), code: familyCode() });
+  setFamily('');
+  return t('deleted');
+});
+addEventListener('online', syncNow);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+setInterval(() => { if (!document.hidden) syncNow(); }, 60_000);
 
 // ---------- shell ----------
 function render() {
@@ -652,6 +776,8 @@ $('#emergency-number').addEventListener('change', (e) => {
 try {
   doc = await store.load();
   show('home');
+  showSync();
+  syncNow();
 } catch (e) {
   // Stay read-only: saving now could overwrite a file we failed to read.
   $('#fatal').hidden = false;

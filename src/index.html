@@ -101,6 +101,27 @@
         </div>
         <button class="primary" data-i18n="save"></button>
       </form>
+      <div class="card" id="sync">
+        <h2 data-i18n="syncTitle"></h2>
+        <div id="sync-off">
+          <p class="sub" data-i18n="syncIntro"></p>
+          <label><span data-i18n="serverAddress"></span> <input id="sync-server" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev"></label>
+          <p class="sub"><a href="https://github.com/githubdev99/glucose-notes#family-sync" target="_blank" rel="noopener" data-i18n="serverHelp"></a></p>
+          <button type="button" id="sync-start" class="primary" data-i18n="syncStart"></button>
+          <label><span data-i18n="familyCode"></span> <textarea id="join-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+          <button type="button" id="sync-join" class="link" data-i18n="syncJoin"></button>
+        </div>
+        <div id="sync-on">
+          <p class="sub" id="sync-state" role="status"></p>
+          <p class="code" id="family-code"></p>
+          <p class="sub" data-i18n="syncKeep"></p>
+          <button type="button" id="sync-share" class="primary" data-i18n="syncShare"></button>
+          <div class="two">
+            <button type="button" id="sync-stop" class="link" data-i18n="syncStop"></button>
+            <button type="button" id="sync-erase" class="link" data-i18n="syncErase"></button>
+          </div>
+        </div>
+      </div>
       <div class="card">
         <label><span data-i18n="language"></span> <select id="language"></select></label>
         <label><span data-i18n="emergencyNumber"></span> <input id="emergency-number" type="tel" inputmode="tel" maxlength="15"></label>

@@ -1,6 +1,6 @@
 // Offline cache for the installable web version. Network first, so updates arrive.
-const CACHE = 'gn-v3';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'logic.js', 'chart.js', 'growth.js', 'who.js', 'zoom.js', 'store.js', 'guide.js', 'icons.js', 'i18n.js',
+const CACHE = 'gn-v6';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'logic.js', 'chart.js', 'growth.js', 'who.js', 'zoom.js', 'store.js', 'guide.js', 'icons.js', 'i18n.js', 'sync.js',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,8 @@ self.addEventListener('activate', (e) => e.waitUntil(
 ));
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  // Only the app's own files are cached; the sync server is always asked directly.
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     try {
       // GitHub Pages lets the browser keep a file for 10 minutes; ask the server every time instead.
