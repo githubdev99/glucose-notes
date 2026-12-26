@@ -52,6 +52,10 @@ export async function exportFile(name, text, type) {
   return t('downloaded', { name });
 }
 
+// Desktop app only: the web version updates itself when it is opened.
+export const checkUpdate = async () => (tauri ? tauri.invoke('check_update') : null);
+export const installUpdate = () => tauri.invoke('install_update');
+
 export async function printPage() {
   if (tauri) await tauri.invoke('print_window');
   else window.print();

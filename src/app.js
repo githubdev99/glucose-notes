@@ -659,5 +659,24 @@ try {
   for (const s of document.querySelectorAll('main > section, nav, header button')) s.hidden = true;
 }
 
+// Offline is normal for this app, so a failed check stays silent.
+store.checkUpdate().then((version) => {
+  if (!version) return;
+  $('#update span').textContent = t('updateReady', { v: version });
+  $('#update').hidden = false;
+}).catch(() => {});
+$('#update button').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = t('updating');
+  try {
+    await store.installUpdate();
+  } catch (e) {
+    button.disabled = false;
+    button.textContent = t('updateNow');
+    toast(t('failed', { e: e.message ?? e }));
+  }
+});
+
 if (!store.tauri && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();

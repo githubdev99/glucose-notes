@@ -8,3 +8,5 @@ data/
 *.dmg
 data-*.json
 *-backup-*.json
+*.key
+*.key.pub

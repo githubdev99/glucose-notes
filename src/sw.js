@@ -1,5 +1,5 @@
 // Offline cache for the installable web version. Network first, so updates arrive.
-const CACHE = 'gn-v1';
+const CACHE = 'gn-v3';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'logic.js', 'chart.js', 'growth.js', 'who.js', 'zoom.js', 'store.js', 'guide.js', 'icons.js', 'i18n.js',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
@@ -19,7 +19,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     try {
-      const res = await fetch(e.request);
+      // GitHub Pages lets the browser keep a file for 10 minutes; ask the server every time instead.
+      const res = await fetch(e.request, { cache: 'no-cache' });
       if (res.ok) cache.put(e.request, res.clone());
       return res;
     } catch (error) {
