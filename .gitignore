@@ -10,3 +10,5 @@ data-*.json
 *-backup-*.json
 *.key
 *.key.pub
+server/wrangler.local.toml
+server/.wrangler/
