@@ -4,6 +4,11 @@ A small, private app for parents who check their baby's blood glucose at home: l
 
 **Open the app:** https://githubdev99.github.io/glucose-notes/
 
+<p align="center">
+  <img src="docs/demo.gif" width="320" alt="Demo: logging a reading, charts, growth, report preview and languages">
+  <br><sub>Made-up demo data</sub>
+</p>
+
 ## What it does
 - Log glucose readings (mg/dL) with feed context and notes
 - Charts with your own target range, averages by time of day
