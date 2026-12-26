@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00804a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Glucose Notes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Glucose Notes</title>
+</head>
+<body>
+  <nav aria-label="Menu" data-i18n-label="menu">
+    <button data-tab="home" data-icon="home"><span data-i18n="home">Home</span></button>
+    <button data-tab="charts" data-icon="chart"><span data-i18n="charts">Charts</span></button>
+    <button data-add class="fab" data-icon="plus"><span data-i18n="add">Add</span></button>
+    <button data-tab="growth" data-icon="ruler"><span data-i18n="growth">Growth</span></button>
+    <button data-tab="report" data-icon="doc"><span data-i18n="report">Report</span></button>
+    <button data-tab="guide" class="rail" data-icon="alert"><span data-i18n="emergency">Emergency</span></button>
+  </nav>
+
+  <header>
+    <div class="bar">
+      <span id="avatar" class="avatar"></span>
+      <div><h1 id="who">Glucose Notes</h1><p id="age"></p></div>
+      <button class="round" data-tab="history" data-icon="list" data-i18n-label="history" title="-"></button>
+      <button class="round" data-tab="settings" data-icon="gear" data-i18n-label="settings" title="-"></button>
+    </div>
+  </header>
+
+  <main>
+    <p id="fatal" class="card bad" hidden></p>
+
+    <section id="home">
+      <div id="now" class="card hero"></div>
+      <div class="menu">
+        <button data-add><i data-icon="plus"></i><span data-i18n="add"></span></button>
+        <button data-tab="charts"><i class="c2" data-icon="chart"></i><span data-i18n="charts"></span></button>
+        <button data-tab="growth"><i class="c5" data-icon="ruler"></i><span data-i18n="growth"></span></button>
+        <button data-tab="report"><i class="c3" data-icon="doc"></i><span data-i18n="report"></span></button>
+        <button data-tab="guide"><i class="c4" data-icon="alert"></i><span data-i18n="emergency"></span></button>
+      </div>
+      <div class="card"><h2><span data-i18n="weightLength"></span> <button class="link" data-tab="growth" data-i18n="detail"></button></h2><div id="body-now"></div></div>
+      <div class="card"><h2><span data-i18n="bloodSugar14"></span> <button type="button" class="expand" data-full="mini" data-icon="expand" data-i18n-label="fullScreen"></button></h2><div id="mini" class="chart"></div></div>
+      <div class="card"><h2><span data-i18n="latest"></span> <button class="link" data-tab="history" data-i18n="all"></button></h2><div id="recent"></div></div>
+    </section>
+
+    <section id="history" hidden><div id="list"></div></section>
+
+    <section id="charts" hidden>
+      <div class="seg" id="range">
+        <button data-days="7" data-days-label></button><button data-days="14" data-days-label></button>
+        <button data-days="30" data-days-label></button><button data-days="0" data-i18n="all"></button>
+      </div>
+      <div id="tiles" class="tiles"></div>
+      <div class="card"><h2><span data-i18n="trend"></span> <button type="button" class="expand" data-full="trend" data-icon="expand" data-i18n-label="fullScreen"></button></h2><div id="trend" class="chart"></div></div>
+      <div class="card"><h2><span data-i18n="byTime"></span> <span data-i18n="averageNote"></span></h2><div id="periods"></div></div>
+    </section>
+
+    <section id="growth" hidden>
+      <button class="primary" data-measure data-i18n="measureAdd"></button>
+      <div id="assess"></div>
+      <div class="card"><h2><span data-i18n="weightForAge"></span> <button type="button" class="expand" data-full="grow-weight" data-icon="expand" data-i18n-label="fullScreen"></button></h2><div id="grow-weight" class="chart"></div></div>
+      <div class="card"><h2><span data-i18n="lengthForAge"></span> <button type="button" class="expand" data-full="grow-length" data-icon="expand" data-i18n-label="fullScreen"></button></h2><div id="grow-length" class="chart"></div></div>
+      <div class="card"><h2 data-i18n="measureHistory"></h2><div id="measures"></div></div>
+    </section>
+
+    <section id="report" hidden>
+      <div class="seg" id="report-range">
+        <button data-days="14" data-days-label></button><button data-days="30" data-days-label></button>
+        <button data-days="90" data-days-label></button><button data-days="0" data-i18n="all"></button>
+      </div>
+      <div class="menu three">
+        <button id="print"><i data-icon="print"></i>PDF</button>
+        <button id="copy"><i class="c2" data-icon="copy"></i><span data-i18n="copy"></span></button>
+        <button id="csv"><i class="c3" data-icon="table"></i>Excel</button>
+      </div>
+      <article id="sheet" class="card paper"></article>
+    </section>
+
+    <section id="guide" hidden></section>
+
+    <section id="settings" hidden>
+      <form id="profile" class="card">
+        <h2 data-i18n="child"></h2>
+        <label><span data-i18n="name"></span> <input name="name" autocomplete="off"></label>
+        <div class="two">
+          <label><span data-i18n="birth"></span> <input type="date" name="dob"></label>
+          <label><span data-i18n="sex"></span> <select name="sex"><option value="">—</option><option value="Laki-laki" data-i18n="boy"></option><option value="Perempuan" data-i18n="girl"></option></select></label>
+        </div>
+        <label><span data-i18n="gestation"></span> <input type="number" name="gestation" inputmode="numeric" min="22" max="44" data-i18n-placeholder="fullTerm"></label>
+        <h2 data-i18n="doctorTarget"></h2>
+        <div class="two">
+          <label><span data-i18n="tEmergency"></span> <input type="number" name="veryLow" inputmode="numeric"></label>
+          <label><span data-i18n="tLow"></span> <input type="number" name="low" inputmode="numeric"></label>
+          <label><span data-i18n="tHigh"></span> <input type="number" name="high" inputmode="numeric"></label>
+          <label><span data-i18n="tDanger"></span> <input type="number" name="veryHigh" inputmode="numeric"></label>
+        </div>
+        <button class="primary" data-i18n="save"></button>
+      </form>
+      <div class="card">
+        <label><span data-i18n="language"></span> <select id="language"></select></label>
+        <label><span data-i18n="emergencyNumber"></span> <input id="emergency-number" type="tel" inputmode="tel" maxlength="15"></label>
+      </div>
+      <div class="card rows">
+        <button id="backup" data-icon="save"><span data-i18n="backup"></span></button>
+        <label class="button" data-icon="open"><span data-i18n="restore"></span><input type="file" id="restore" accept=".json,application/json" hidden></label>
+        <details>
+          <summary data-icon="paste"><span data-i18n="pasteNotes"></span></summary>
+          <p class="sub" data-i18n="pasteHelp"></p>
+          <textarea id="notes" rows="5" placeholder="7:00, 1-1: 100" data-i18n-label="pasteNotes"></textarea>
+          <button id="import-notes" class="primary" data-i18n="importButton"></button>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="add">
+    <form id="entry" novalidate>
+      <div class="sheet-head"><h2 id="form-title" tabindex="-1" autofocus></h2><button type="button" class="round" data-close data-icon="close" data-i18n-label="close"></button></div>
+      <p class="value"><output id="shown">—</output><span>mg/dL</span></p>
+      <input type="hidden" name="value">
+      <div class="when"><input type="date" name="date" data-i18n-label="date"><input type="time" name="time" data-i18n-label="time"></div>
+      <fieldset class="picks" data-i18n-label="context">
+        <label><input type="radio" name="context" value="sebelum"><span data-icon="milk"><span data-i18n="pickBefore"></span></span></label>
+        <label><input type="radio" name="context" value="sesudah"><span data-icon="fed"><span data-i18n="pickAfter"></span></span></label>
+        <label><input type="radio" name="context" value="tidur"><span data-icon="moon"><span data-i18n="pickSleep"></span></span></label>
+        <label><input type="radio" name="context" value="gejala"><span data-icon="pulse"><span data-i18n="pickSick"></span></span></label>
+        <label><input type="radio" name="context" value="" checked><span data-icon="dash"><span data-i18n="pickSkip"></span></span></label>
+      </fieldset>
+      <details id="more">
+        <summary data-i18n="moreNote"></summary>
+        <input name="sinceFeed" inputmode="numeric" data-i18n-placeholder="minutesSince" data-i18n-label="minutesSince">
+        <input name="note" data-i18n-placeholder="note" data-i18n-label="note" maxlength="200">
+      </details>
+      <div class="keys" id="keys">
+        <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+        <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+        <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+        <button type="button" id="delete" class="soft" data-i18n="clear"></button><button type="button">0</button><button type="button" data-key="back" data-icon="erase" data-i18n-label="backspace"></button>
+      </div>
+      <p id="form-error" class="error" role="alert"></p>
+      <button type="submit" class="primary" id="save" data-i18n="save"></button>
+    </form>
+  </dialog>
+
+  <dialog id="measure">
+    <form id="body-entry" novalidate>
+      <div class="sheet-head"><h2 id="body-title" tabindex="-1" autofocus></h2><button type="button" class="round" data-close data-icon="close" data-i18n-label="close"></button></div>
+      <label><span data-i18n="measureDate"></span> <input type="date" name="date"></label>
+      <div class="two">
+        <label><span data-i18n="weightKg"></span> <input name="weight" inputmode="decimal" placeholder="6,2" autocomplete="off"></label>
+        <label><span data-i18n="lengthCm"></span> <input name="length" inputmode="decimal" placeholder="60" autocomplete="off"></label>
+      </div>
+      <label><span data-i18n="note"></span> <input name="note" maxlength="200" data-i18n-placeholder="placePlaceholder"></label>
+      <p id="body-error" class="error" role="alert"></p>
+      <button type="submit" class="primary" data-i18n="save"></button>
+      <button type="button" id="body-delete" class="link"></button>
+    </form>
+  </dialog>
+
+  <dialog id="full">
+    <div class="full-head"><h2 id="full-title" tabindex="-1" autofocus></h2><button type="button" class="round" data-close data-icon="close" data-i18n-label="close"></button></div>
+    <div class="full-body"><div id="full-chart" class="chart"></div></div>
+    <div class="zoombar">
+      <button type="button" data-zoom="left" data-i18n-label="panLeft">◀</button>
+      <button type="button" data-zoom="out" data-i18n-label="zoomOut">−</button>
+      <output id="zoom-level">1×</output>
+      <button type="button" data-zoom="in" data-i18n-label="zoomIn">+</button>
+      <button type="button" data-zoom="right" data-i18n-label="panRight">▶</button>
+      <button type="button" data-zoom="all" data-i18n="all"></button>
+    </div>
+  </dialog>
+
+  <dialog id="preview">
+    <div class="sheet-head"><h2 id="preview-title" tabindex="-1" autofocus></h2><button type="button" class="round" data-close data-icon="close" data-i18n-label="close"></button></div>
+    <div id="preview-body"></div>
+    <button type="button" id="preview-action" class="primary"></button>
+  </dialog>
+
+  <dialog id="done"><div id="result"></div></dialog>
+  <p id="toast" role="status" hidden></p>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[package]
+name = "glucose-notes"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.93"
+
+[lib]
+name = "glucose_notes_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
